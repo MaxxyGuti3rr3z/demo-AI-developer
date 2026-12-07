@@ -70,6 +70,7 @@
 ## Equipo y roles
 
 ## Backlog priorizado
+https://github.com/users/MaxxyGuti3rr3z/projects/1/views/1
 
 ## Sprints
 
