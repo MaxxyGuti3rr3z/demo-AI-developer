@@ -1,7 +1,7 @@
 # Bitácora de prompts y decisiones
 
 ## 2026-12-07 · Estructura del repo y AGENTS.md
-- Quién: yo
+- Quién: Maxi
 - Que hicimos: organizar un repo vacío para el proyecto y qué reglas poner en el AGENTS.md
 - Cómo lo verificamos: el repo quedó subido a GitHub y el AGENTS.md es la base de contexto del agente en opencode
 
@@ -11,20 +11,57 @@
 - Por qué: cada rol de la guía lo cumple un agente que yo dirijo y reviso
 
 ## 2026-12-07 · Backend mínimo y CI (agente devops)
-- Quién: yo
+- Quién: Maxi
 - Herramienta: opencode (modelo gratuito Hy4 flash), skill devops
 - Prompt (resumido): backend Express + TypeScript con GET /health, test con Vitest y Supertest, workflow de CI y .gitignore
 - Decisión: 🟢 aceptado (el CI no era idéntico al que yo había propuesto: cambió el nombre del job y la versión de Node, sin impacto)
 - Por qué: cumplía lo pedido y la skill devops
-- Cómo lo verificamos: repetí npm ci, npm run lint y npm test en mi máquina; check de Actions en GitHub (COMPLETAR: en verde / falló)
+- Cómo lo verificamos: repetí npm ci, npm run lint y npm test en mi máquina; check de Actions en GitHub 
 - Problema: el modelo gratuito se quedó sin cuota a mitad de la tarea asi que cambiamos de modelo
 - Detalle: el agente generó una carpeta .atl/ (registro de skills y caché) que decidímos no subir y puse en .gitignore
 
 ## 2026-12-07 · Historias de usuario RF1 a RF5 (agente tech-lead)
-- Quién: yo
+- Quién: Maxi
 - Herramienta: opencode, skill tech-lead
 - Prompt (resumido): convertir RF1 a RF5 en historias con 3 criterios testeables y estimación, sin salirse del brief
 - Qué propuso la IA: cinco historias (HU1 a HU5) con criterios alineados a los códigos 400/401/403/404/409; estimó HU3 como L por el control de stock concurrente
 - Decisión: 🟡 ajustado
 - Por qué: faltaba que el comprador vea el catálogo, el registro de fecha y hora en HU4, la definición de «venta» en HU5, los casos borde de HU3 y había criterios repetidos en HU1; además dejé HU3 en L
 - Cómo lo verificamos: revisé que cada criterio se pueda probar con un test 
+
+
+## 2026-12-07 · Ajuste de las historias de usuario (tech-lead)
+- Quién: Maxi
+- Herramienta: opencode, skill tech-lead
+- Prompt (resumido): aplicar cambios a docs/plan.md: criterios faltantes en HU1, HU3, HU4 y HU5, notas técnicas y plantilla del plan
+- Decisión: 🟡 ajustado
+- Por qué: faltaba el catálogo para el comprador, el registro de fecha y hora en HU4, la definición de «venta» en HU5 y casos borde de HU3
+
+## 2026-12-07 · Contrato OpenAPI para HU1 y HU2 (backend)
+- Quién: Maxi
+- Herramienta: opencode, skill backend
+- Prompt (resumido): escribir docs/openapi.yaml con login y ABM de productos, sin código
+- Qué propuso la IA: 12 decisiones de diseño (Bearer JWT, login con usuario y password, IDs enteros, PUT completo, 204 al borrar, 404 para recursos ajenos, etc.)
+- Decisión: 🟡 ajustado
+- Por qué: acepté casi todas y pedí agregar GET /cooperativas, para que el comprador pueda elegir una cooperativa, y fijar los campos del esquema Producto 
+
+## 2026-12-07 · HU1: login con roles (backend)
+- Quién: Maxi
+- Herramienta: opencode, skill backend
+- Prompt (resumido): implementar HU1 con SQLite, JWT, bcrypt, middleware de autenticación y de rol, seed y tests
+- Qué propuso la IA: createApp(db), POST /auth/login, bcryptjs + JWT con secreto solo desde JWT_SECRET, middleware de auth y de rol, seed idempotente y 15 tests
+- Decisión: 🟡 ajustado (migré la base de better-sqlite3 a node:sqlite, ver la entrada siguiente)
+- Por qué: cumplía los criterios de HU1 y las reglas del AGENTS.md
+- Errores de la IA: además de better-sqlite3, dejó @types/node en ^26 con Node 24 y no pudo escribir .env.example con su herramienta de edición (lo creó por shell)
+- Cómo lo verificamos: npm ci, npm run lint y npm test (15/15) desde cero; seed y login probados a mano; tests pasan sin .env; CI en verde en el PR #7
+- Revisión de qa y tech-lead: COMPLETAR (qué encontraron, o escribí «no los usé en HU1»)
+- Tiempo: aprox. 1 h 50 min entre el merge del contrato (17:57) y el commit de HU1 (19:45), reconstruido a partir de los commits
+
+## 2026-12-07 · Error de la IA: better-sqlite3 no compila en Windows
+- Quién: Maxi
+- Herramienta: opencode, skill backend
+- Qué pasó: el agente eligió better-sqlite3, que funcionaba en su entorno pero al correr npm ci en mi Windows falló con error de node-gyp por falta de Visual Studio, y dejó node_modules incompleto
+- Decisión: 🟡 pedí migrar a node:sqlite, que viene incluido en Node
+- Por qué: evita compilar nada y el README tiene que funcionar en una carpeta limpia, también para quien clone el repo
+- Cómo lo verificamos: borré node_modules, npm ci, lint y 15 tests en verde
+- Costo: COMPLETAR (cuánto tiempo perdí y cuántos intentos)
