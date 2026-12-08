@@ -69,11 +69,45 @@
 
 ## Equipo y roles
 
+| Persona | Rol(es) | Herramienta de IA principal |
+|---|---|---|
+| Maxi | Product owner y revisión de todo; dirige a los agentes de IA, que cumplen los roles de tech lead, back, front, QA, DevOps y bitácora (ver `.agents/skills/`) | opencode |
+
 ## Backlog priorizado
-https://github.com/users/MaxxyGuti3rr3z/projects/1/views/1
+
+Tablero: https://github.com/users/MaxxyGuti3rr3z/projects/1/views/1
+
+| # | Historia (link al issue) | Estimación | Responsable | Sprint |
+|---|---|---|---|---|
+| 1 | HU1 · Login con roles (#LINK) | M | agente backend | 1 |
+| 2 | HU2 · ABM de productos (#LINK) | M | agente backend | 1 |
+| 3 | HU3 · Pedido con control de stock (#LINK) | L | agente backend | 2 |
+| 4 | HU4 · Estados del pedido (#LINK) | M | agente backend | 2 |
+| 5 | HU5 · Panel de ventas (#LINK) | M | agente backend | 2 |
+| 6 | Frontend mínimo (#LINK, si creaste el issue) | L | agente frontend | 2 |
+
+Orden elegido: HU1, HU2, HU3, HU4, HU5. HU3 va antes que HU4 porque los estados dependen de que existan los pedidos.
 
 ## Sprints
 
+- Sprint 1 (07/12): estructura del repo, AGENTS.md, skills, backend mínimo con CI, historias de usuario, contrato OpenAPI, HU1 y HU2.
+- Sprint 2 (08/12): HU3, HU4 y HU5, y frontend (login, catálogo, pedidos, estados y ventas).
+- Sprint 3 (09/12): README, documentación, video de demo técnica y entrega.
+
 ## Acuerdos del equipo
 
+- Ramas: feature/<issue>-<nombre>
+- Todo PR lo revisa el agente tech-lead y lo verifica el CI; no hay otra persona en el equipo
+- Nadie mergea con el pipeline en rojo
+- El contrato es docs/openapi.yaml: si un endpoint cambia, se actualiza en el mismo PR
+- Seguimiento: revisión propia al cierre de cada historia, con registro en la bitácora
+
 ## Riesgos y cómo los manejamos
+
+| Riesgo | Qué hacemos si pasa |
+|---|---|
+| Una dependencia que no compila en otra máquina (pasó con better-sqlite3) | Usar dependencias sin build nativo (node:sqlite) y verificar con npm ci desde cero |
+| El modelo gratuito se queda sin cuota a mitad de tarea (pasó) | Dividir los pedidos en tandas, commitear seguido y cambiar de modelo |
+| El contrato y el código se desalinean (pasó) | Que el contrato viaje en el mismo PR que el código y que el tech-lead lo verifique |
+| Ramas largas y conflictos de merge (pasó en HU5) | Partir siempre desde main actualizado y mergear historias chicas |
+| Falta de tiempo antes de la entrega | Priorizar README, bitácora y CI en verde sobre el pulido de pantallas |
