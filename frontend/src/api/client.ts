@@ -4,9 +4,11 @@ import type {
   LoginRequest,
   LoginResponse,
   Pedido,
+  PedidoEstadoInput,
   PedidoInput,
   Producto,
   ProductoInput,
+  Ventas,
 } from './types';
 
 const API_BASE = '/api';
@@ -104,6 +106,9 @@ export const api = {
   crearProducto: (token: string, input: ProductoInput): Promise<Producto> =>
     request<Producto>('/productos', { method: 'POST', token, body: input }),
 
+  editarProducto: (token: string, id: number, input: ProductoInput): Promise<Producto> =>
+    request<Producto>(`/productos/${id}`, { method: 'PUT', token, body: input }),
+
   listarCooperativas: (token: string): Promise<CooperativaResumen[]> =>
     request<CooperativaResumen[]>('/cooperativas', { token }),
 
@@ -112,4 +117,15 @@ export const api = {
 
   crearPedido: (token: string, input: PedidoInput): Promise<Pedido> =>
     request<Pedido>('/pedidos', { method: 'POST', token, body: input }),
+
+  listarPedidos: (token: string): Promise<Pedido[]> => request<Pedido[]>('/pedidos', { token }),
+
+  cambiarEstadoPedido: (
+    token: string,
+    id: number,
+    estado: PedidoEstadoInput,
+  ): Promise<Pedido> =>
+    request<Pedido>(`/pedidos/${id}/estado`, { method: 'PATCH', token, body: { estado } }),
+
+  obtenerVentas: (token: string): Promise<Ventas> => request<Ventas>('/ventas', { token }),
 };
