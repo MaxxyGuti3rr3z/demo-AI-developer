@@ -58,6 +58,26 @@ export interface Pedido {
   total: number;
 }
 
+export type PedidoEstadoInput = 'preparado' | 'entregado';
+
+export interface VentaPorProducto {
+  productoId: number;
+  nombre: string;
+  cantidad: number;
+  monto: number;
+}
+
+export interface VentaPorMes {
+  mes: string;
+  cantidad: number;
+  monto: number;
+}
+
+export interface Ventas {
+  porProducto: VentaPorProducto[];
+  porMes: VentaPorMes[];
+}
+
 export interface ApiErrorInfo {
   codigo: number;
   mensaje: string;

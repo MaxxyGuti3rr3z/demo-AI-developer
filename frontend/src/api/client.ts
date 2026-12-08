@@ -4,9 +4,11 @@ import type {
   LoginRequest,
   LoginResponse,
   Pedido,
+  PedidoEstadoInput,
   PedidoInput,
   Producto,
   ProductoInput,
+  Ventas,
 } from './types';
 
 const API_BASE = '/api';
@@ -112,4 +114,15 @@ export const api = {
 
   crearPedido: (token: string, input: PedidoInput): Promise<Pedido> =>
     request<Pedido>('/pedidos', { method: 'POST', token, body: input }),
+
+  listarPedidos: (token: string): Promise<Pedido[]> => request<Pedido[]>('/pedidos', { token }),
+
+  cambiarEstadoPedido: (
+    token: string,
+    id: number,
+    estado: PedidoEstadoInput,
+  ): Promise<Pedido> =>
+    request<Pedido>(`/pedidos/${id}/estado`, { method: 'PATCH', token, body: { estado } }),
+
+  obtenerVentas: (token: string): Promise<Ventas> => request<Ventas>('/ventas', { token }),
 };

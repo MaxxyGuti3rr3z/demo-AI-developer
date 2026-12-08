@@ -2,7 +2,9 @@ import { configureStore } from '@reduxjs/toolkit';
 
 import authReducer from './authSlice';
 import compradorReducer from './compradorSlice';
+import pedidosReducer from './pedidosSlice';
 import productosReducer from './productosSlice';
+import ventasReducer from './ventasSlice';
 
 export function makeStore() {
   return configureStore({
@@ -10,6 +12,8 @@ export function makeStore() {
       auth: authReducer,
       productos: productosReducer,
       comprador: compradorReducer,
+      pedidos: pedidosReducer,
+      ventas: ventasReducer,
     },
   });
 }

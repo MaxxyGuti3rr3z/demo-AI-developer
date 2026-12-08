@@ -76,6 +76,34 @@ h2 {
   cursor: pointer;
 }
 
+.pestanas {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--borde);
+  background: var(--superficie);
+}
+
+.pestana {
+  flex: 1 0 auto;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.75rem;
+  background: var(--fondo);
+  color: var(--texto);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pestana.activa {
+  background: var(--primario);
+  border-color: var(--primario);
+  color: var(--primario-texto);
+}
+
 .pantalla {
   width: min(100%, 34rem);
   margin: 0 auto;
@@ -109,6 +137,16 @@ h2 {
 .detalle {
   color: var(--suave);
   font-size: 0.9rem;
+}
+
+.etiqueta-estado {
+  padding: 0.15rem 0.5rem;
+  border-radius: 1rem;
+  background: var(--fondo);
+  color: var(--primario);
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .formulario {
@@ -178,7 +216,9 @@ button:focus-visible {
 
 .lista-cooperativas,
 .lista-productos,
-.lista-items {
+.lista-items,
+.lista-pedidos,
+.lista-ventas {
   list-style: none;
   margin: 0;
   padding: 0;
