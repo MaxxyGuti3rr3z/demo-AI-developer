@@ -1,7 +1,18 @@
-import express, { type Request, type Response } from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 
 import { signToken, verifyPassword, type Rol } from './auth.js';
+import {
+  cooperativaExiste,
+  createProducto,
+  deleteProducto,
+  getCooperativaIdDeUsuario,
+  isProductoInput,
+  listCooperativas,
+  listProductos,
+  updateProducto,
+} from './catalog.js';
 import type { Db } from './db.js';
+import { authenticate, authorize } from './middleware/auth.js';
 
 interface UsuarioRow {
   id: number;
@@ -36,6 +47,47 @@ function findUserByUsuario(db: Db, usuario: string): UsuarioRow | undefined {
   return statement.get(usuario) as UsuarioRow | undefined;
 }
 
+function parseId(value: string | string[]): number | undefined {
+  if (typeof value !== 'string' || !/^\d+$/.test(value)) {
+    return undefined;
+  }
+  const id = Number(value);
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    return undefined;
+  }
+  return id;
+}
+
+function resolveCooperativaId(db: Db, req: Request, res: Response): number | undefined {
+  if (req.user === undefined) {
+    res.status(401).json({ codigo: 401, mensaje: 'Token requerido' });
+    return undefined;
+  }
+
+  const cooperativaId = getCooperativaIdDeUsuario(db, req.user.id);
+  if (cooperativaId === undefined) {
+    res.status(403).json({ codigo: 403, mensaje: 'Rol incorrecto' });
+    return undefined;
+  }
+  return cooperativaId;
+}
+
+function isJsonParseError(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    (error as Record<string, unknown>).type === 'entity.parse.failed'
+  );
+}
+
+function errorHandler(error: unknown, _req: Request, res: Response, _next: NextFunction): void {
+  if (isJsonParseError(error)) {
+    res.status(400).json({ codigo: 400, mensaje: 'JSON inválido' });
+    return;
+  }
+  res.status(500).json({ codigo: 500, mensaje: 'Error interno' });
+}
+
 export function createApp(db: Db): express.Express {
   const app = express();
   app.use(express.json());
@@ -60,6 +112,107 @@ export function createApp(db: Db): express.Express {
     const token = signToken({ id: user.id, rol: user.rol });
     res.status(200).json({ token, rol: user.rol });
   });
+
+  app.get('/productos', authenticate, authorize('cooperativa'), (req: Request, res: Response) => {
+    const cooperativaId = resolveCooperativaId(db, req, res);
+    if (cooperativaId === undefined) {
+      return;
+    }
+    res.status(200).json(listProductos(db, cooperativaId));
+  });
+
+  app.post('/productos', authenticate, authorize('cooperativa'), (req: Request, res: Response) => {
+    const cooperativaId = resolveCooperativaId(db, req, res);
+    if (cooperativaId === undefined) {
+      return;
+    }
+
+    const body: unknown = req.body;
+    if (!isProductoInput(body)) {
+      res.status(400).json({ codigo: 400, mensaje: 'Datos inválidos' });
+      return;
+    }
+
+    res.status(201).json(createProducto(db, cooperativaId, body));
+  });
+
+  app.put('/productos/:id', authenticate, authorize('cooperativa'), (req: Request, res: Response) => {
+    const cooperativaId = resolveCooperativaId(db, req, res);
+    if (cooperativaId === undefined) {
+      return;
+    }
+
+    const id = parseId(req.params.id);
+    if (id === undefined) {
+      res.status(400).json({ codigo: 400, mensaje: 'Identificador inválido' });
+      return;
+    }
+
+    const body: unknown = req.body;
+    if (!isProductoInput(body)) {
+      res.status(400).json({ codigo: 400, mensaje: 'Datos inválidos' });
+      return;
+    }
+
+    const producto = updateProducto(db, cooperativaId, id, body);
+    if (producto === undefined) {
+      res.status(404).json({ codigo: 404, mensaje: 'Producto no encontrado' });
+      return;
+    }
+
+    res.status(200).json(producto);
+  });
+
+  app.delete(
+    '/productos/:id',
+    authenticate,
+    authorize('cooperativa'),
+    (req: Request, res: Response) => {
+      const cooperativaId = resolveCooperativaId(db, req, res);
+      if (cooperativaId === undefined) {
+        return;
+      }
+
+      const id = parseId(req.params.id);
+      if (id === undefined) {
+        res.status(400).json({ codigo: 400, mensaje: 'Identificador inválido' });
+        return;
+      }
+
+      if (!deleteProducto(db, cooperativaId, id)) {
+        res.status(404).json({ codigo: 404, mensaje: 'Producto no encontrado' });
+        return;
+      }
+
+      res.status(204).end();
+    }
+  );
+
+  app.get('/cooperativas', authenticate, authorize('comprador'), (_req: Request, res: Response) => {
+    res.status(200).json(listCooperativas(db));
+  });
+
+  app.get(
+    '/cooperativas/:cooperativaId/productos',
+    authenticate,
+    authorize('comprador'),
+    (req: Request, res: Response) => {
+      const cooperativaId = parseId(req.params.cooperativaId);
+      if (cooperativaId === undefined) {
+        res.status(400).json({ codigo: 400, mensaje: 'Identificador inválido' });
+        return;
+      }
+
+      if (!cooperativaExiste(db, cooperativaId)) {
+        res.status(404).json({ codigo: 404, mensaje: 'Cooperativa no encontrada' });
+        return;
+      }
+
+      res.status(200).json(listProductos(db, cooperativaId));
+    }
+  );
+
+  app.use(errorHandler);
 
   return app;
 }
