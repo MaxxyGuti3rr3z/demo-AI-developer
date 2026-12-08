@@ -13,7 +13,16 @@ import {
 } from './catalog.js';
 import type { Db } from './db.js';
 import { authenticate, authorize } from './middleware/auth.js';
-import { createPedido, isPedidoInput } from './orders.js';
+import {
+  cambiarEstadoPedido,
+  createPedido,
+  esPedidoEstado,
+  isAvanceEstadoInput,
+  isPedidoInput,
+  listPedidosDeComprador,
+  listPedidosDeCooperativa,
+  type PedidoEstado,
+} from './orders.js';
 
 interface UsuarioRow {
   id: number;
@@ -242,6 +251,72 @@ export function createApp(db: Db): express.Express {
 
     res.status(201).json(resultado.pedido);
   });
+
+  app.get('/pedidos', authenticate, (req: Request, res: Response) => {
+    if (req.user === undefined) {
+      res.status(401).json({ codigo: 401, mensaje: 'Token requerido' });
+      return;
+    }
+
+    let estado: PedidoEstado | null = null;
+    const estadoQuery = req.query.estado;
+    if (estadoQuery !== undefined) {
+      if (typeof estadoQuery !== 'string' || !esPedidoEstado(estadoQuery)) {
+        res.status(400).json({ codigo: 400, mensaje: 'Estado inválido' });
+        return;
+      }
+      estado = estadoQuery;
+    }
+
+    const filtro = { estado };
+    if (req.user.rol === 'cooperativa') {
+      const cooperativaId = getCooperativaIdDeUsuario(db, req.user.id);
+      if (cooperativaId === undefined) {
+        res.status(403).json({ codigo: 403, mensaje: 'Rol incorrecto' });
+        return;
+      }
+      res.status(200).json(listPedidosDeCooperativa(db, cooperativaId, filtro));
+      return;
+    }
+
+    res.status(200).json(listPedidosDeComprador(db, req.user.id, filtro));
+  });
+
+  app.patch(
+    '/pedidos/:id/estado',
+    authenticate,
+    authorize('cooperativa'),
+    (req: Request, res: Response) => {
+      const cooperativaId = resolveCooperativaId(db, req, res);
+      if (cooperativaId === undefined) {
+        return;
+      }
+
+      const id = parseId(req.params.id);
+      if (id === undefined) {
+        res.status(400).json({ codigo: 400, mensaje: 'Identificador inválido' });
+        return;
+      }
+
+      const body: unknown = req.body;
+      if (!isAvanceEstadoInput(body)) {
+        res.status(400).json({ codigo: 400, mensaje: 'Estado inválido' });
+        return;
+      }
+
+      const resultado = cambiarEstadoPedido(db, cooperativaId, id, body.estado);
+      if (resultado.tipo === 'no_encontrado') {
+        res.status(404).json({ codigo: 404, mensaje: 'Pedido no encontrado' });
+        return;
+      }
+      if (resultado.tipo === 'transicion_invalida') {
+        res.status(409).json({ codigo: 409, mensaje: 'Transición de estado no permitida' });
+        return;
+      }
+
+      res.status(200).json(resultado.pedido);
+    }
+  );
 
   app.use(errorHandler);
 
