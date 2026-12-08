@@ -32,6 +32,8 @@ CREATE TABLE IF NOT EXISTS pedidos (
   cooperativa_id INTEGER NOT NULL,
   estado TEXT NOT NULL DEFAULT 'recibido' CHECK (estado IN ('recibido', 'preparado', 'entregado')),
   creado_en TEXT NOT NULL,
+  preparado_en TEXT,
+  entregado_en TEXT,
   FOREIGN KEY (comprador_id) REFERENCES usuarios (id),
   FOREIGN KEY (cooperativa_id) REFERENCES cooperativas (id)
 );
@@ -47,10 +49,24 @@ CREATE TABLE IF NOT EXISTS pedido_items (
 );
 `;
 
+function aplicarMigraciones(db: Db): void {
+  const columnas = db
+    .prepare('SELECT name FROM pragma_table_info(?)')
+    .all('pedidos') as unknown as Array<{ name: string }>;
+  const nombres = new Set(columnas.map((columna) => columna.name));
+  if (!nombres.has('preparado_en')) {
+    db.exec('ALTER TABLE pedidos ADD COLUMN preparado_en TEXT');
+  }
+  if (!nombres.has('entregado_en')) {
+    db.exec('ALTER TABLE pedidos ADD COLUMN entregado_en TEXT');
+  }
+}
+
 export function createDatabase(path = ':memory:'): Db {
   const db = new DatabaseSync(path);
   db.exec('PRAGMA foreign_keys = ON');
   db.exec(SCHEMA);
+  aplicarMigraciones(db);
   return db;
 }
 
