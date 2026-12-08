@@ -44,7 +44,7 @@
 
 **Criterios de aceptación**
 1. La cooperativa avanza el estado en orden `recibido → preparado → entregado` (200).
-2. Una transición inválida (saltar un estado o retroceder) responde 400 (datos inválidos) y no cambia el estado.
+2. Una transición no permitida (saltar un estado, retroceder o repetirlo) responde 409 y no cambia el estado; un estado inexistente responde 400
 3. Un pedido de otra cooperativa responde 404.
 4. Cada cambio de estado queda registrado con fecha y hora.
 

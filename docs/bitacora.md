@@ -92,3 +92,14 @@
 - Cómo lo verificamos: npm ci, lint y tests desde cero; prueba manual: pedido válido (201, total 5000), 409 sin cambios de stock y rollback de un pedido con dos ítems donde falla el segundo
 - Problema de entorno: npm ci falló una vez con EPERM por esbuild.exe en uso por otro proceso; cerré el proceso y reinstalé
 - Tiempo: inicio 23:00, fin 23:30.
+
+## 2026-12-08 · HU4: estados del pedido y listado de pedidos (backend)
+- Quién: Maxi
+- Herramienta: opencode, skills backend, qa y tech-lead
+- Prompt (resumido): contrato primero (GET /pedidos y PATCH /pedidos/{id}/estado) y luego código con UPDATE condicional y tests
+- Qué propuso la IA: transiciones recibido → preparado → entregado, 409 si no está permitida, fechas en preparado_en y entregado_en, migración idempotente para la base existente y 18 tests (79 en total)
+- Decisión: 🟡 ajustado
+- Por qué: elegí 409 para transición no permitida (400 si el estado no existe), PATCH con { estado }, un GET /pedidos para ambos roles y dos columnas de fecha en lugar de una tabla de historial; actualicé el criterio 2 de HU4 en plan.md porque decía 400
+- Nota: el 403 por cooperativa sin cooperativa_id es defensivo e inalcanzable con datos válidos
+- Cómo lo verificamos: npm ci, lint y tests desde cero; prueba manual del avance, del 409 al saltar un estado y de las fechas
+- Tiempo: inicio 00:07, 00:19.
