@@ -106,6 +106,9 @@ export const api = {
   crearProducto: (token: string, input: ProductoInput): Promise<Producto> =>
     request<Producto>('/productos', { method: 'POST', token, body: input }),
 
+  editarProducto: (token: string, id: number, input: ProductoInput): Promise<Producto> =>
+    request<Producto>(`/productos/${id}`, { method: 'PUT', token, body: input }),
+
   listarCooperativas: (token: string): Promise<CooperativaResumen[]> =>
     request<CooperativaResumen[]>('/cooperativas', { token }),
 

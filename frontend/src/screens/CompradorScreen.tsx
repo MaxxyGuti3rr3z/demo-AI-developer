@@ -139,15 +139,22 @@ export function CompradorScreen({ token }: CompradorScreenProps) {
           <ul className="lista-productos">
             {productos.map((producto) => {
               const cantidad = cantidades[producto.id] ?? 0;
+              const agotado = producto.stock === 0;
               return (
                 <li key={producto.id} className="tarjeta">
                   <div className="tarjeta-fila">
                     <strong>{producto.nombre}</strong>
                     <span>{formatearMonto(producto.precio)}</span>
                   </div>
-                  <span className="detalle">Stock disponible: {producto.stock}</span>
+                  {agotado ? (
+                    <span className="etiqueta-agotado">Agotado</span>
+                  ) : (
+                    <span className="detalle">Stock disponible: {producto.stock}</span>
+                  )}
                   <CantidadControl
                     cantidad={cantidad}
+                    max={producto.stock}
+                    disabled={agotado}
                     onCambiar={(nueva) =>
                       dispatch(setCantidad({ productoId: producto.id, cantidad: nueva }))
                     }

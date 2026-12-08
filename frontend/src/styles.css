@@ -149,6 +149,21 @@ h2 {
   white-space: nowrap;
 }
 
+.etiqueta-agotado {
+  align-self: flex-start;
+  padding: 0.15rem 0.5rem;
+  border-radius: 1rem;
+  background: var(--error-fondo);
+  color: var(--error);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.fila-botones {
+  display: flex;
+  gap: 0.5rem;
+}
+
 .formulario {
   display: flex;
   flex-direction: column;

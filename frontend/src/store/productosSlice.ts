@@ -9,6 +9,8 @@ interface ProductosState {
   error: string | null;
   creando: boolean;
   errorCreacion: string | null;
+  editandoId: number | null;
+  errorEdicion: ApiErrorInfo | null;
 }
 
 const initialState: ProductosState = {
@@ -17,6 +19,8 @@ const initialState: ProductosState = {
   error: null,
   creando: false,
   errorCreacion: null,
+  editandoId: null,
+  errorEdicion: null,
 };
 
 export const cargarMisProductos = createAsyncThunk<Producto[], string, { rejectValue: ApiErrorInfo }>(
@@ -42,10 +46,26 @@ export const crearProducto = createAsyncThunk<
   }
 });
 
+export const editarProducto = createAsyncThunk<
+  Producto,
+  { token: string; id: number; input: ProductoInput },
+  { rejectValue: ApiErrorInfo }
+>('productos/editar', async ({ token, id, input }, { rejectWithValue }) => {
+  try {
+    return await api.editarProducto(token, id, input);
+  } catch (error: unknown) {
+    return rejectWithValue(toApiErrorInfo(error));
+  }
+});
+
 const productosSlice = createSlice({
   name: 'productos',
   initialState,
-  reducers: {},
+  reducers: {
+    limpiarErrorEdicion(state) {
+      state.errorEdicion = null;
+    },
+  },
   extraReducers: (builder) => {
     builder
       .addCase(cargarMisProductos.pending, (state) => {
@@ -71,8 +91,25 @@ const productosSlice = createSlice({
       .addCase(crearProducto.rejected, (state, action) => {
         state.creando = false;
         state.errorCreacion = action.payload?.mensaje ?? 'No se pudo crear el producto.';
+      })
+      .addCase(editarProducto.pending, (state, action) => {
+        state.editandoId = action.meta.arg.id;
+        state.errorEdicion = null;
+      })
+      .addCase(editarProducto.fulfilled, (state, action) => {
+        state.editandoId = null;
+        const indice = state.items.findIndex((producto) => producto.id === action.payload.id);
+        if (indice !== -1) {
+          state.items[indice] = action.payload;
+        }
+      })
+      .addCase(editarProducto.rejected, (state, action) => {
+        state.editandoId = null;
+        state.errorEdicion =
+          action.payload ?? { codigo: 0, mensaje: 'No se pudo guardar el producto.' };
       });
   },
 });
 
+export const { limpiarErrorEdicion } = productosSlice.actions;
 export default productosSlice.reducer;
