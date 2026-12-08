@@ -25,6 +25,26 @@ CREATE TABLE IF NOT EXISTS productos (
   stock INTEGER NOT NULL CHECK (stock >= 0),
   FOREIGN KEY (cooperativa_id) REFERENCES cooperativas (id)
 );
+
+CREATE TABLE IF NOT EXISTS pedidos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  comprador_id INTEGER NOT NULL,
+  cooperativa_id INTEGER NOT NULL,
+  estado TEXT NOT NULL DEFAULT 'recibido' CHECK (estado IN ('recibido', 'preparado', 'entregado')),
+  creado_en TEXT NOT NULL,
+  FOREIGN KEY (comprador_id) REFERENCES usuarios (id),
+  FOREIGN KEY (cooperativa_id) REFERENCES cooperativas (id)
+);
+
+CREATE TABLE IF NOT EXISTS pedido_items (
+  pedido_id INTEGER NOT NULL,
+  producto_id INTEGER NOT NULL,
+  cantidad INTEGER NOT NULL CHECK (cantidad > 0),
+  precio_unitario REAL NOT NULL CHECK (precio_unitario >= 0),
+  PRIMARY KEY (pedido_id, producto_id),
+  FOREIGN KEY (pedido_id) REFERENCES pedidos (id),
+  FOREIGN KEY (producto_id) REFERENCES productos (id)
+);
 `;
 
 export function createDatabase(path = ':memory:'): Db {

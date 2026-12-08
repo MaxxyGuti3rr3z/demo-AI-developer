@@ -205,6 +205,33 @@ describe('HU2 - productos de la cooperativa', () => {
     expect(response.status).toBe(404);
   });
 
+  it('DELETE /productos/{id} con pedidos asociados responde 409 y no lo elimina', async () => {
+    const created = await createProducto(ctx.tokenCoopA, {
+      nombre: 'Con pedido',
+      precio: 10,
+      stock: 5,
+    });
+
+    const pedido = await request(app)
+      .post('/pedidos')
+      .set('Authorization', `Bearer ${ctx.tokenComprador}`)
+      .send({ cooperativaId: ctx.coopA, items: [{ productoId: created.id, cantidad: 1 }] });
+    expect(pedido.status).toBe(201);
+
+    const response = await request(app)
+      .delete(`/productos/${created.id}`)
+      .set('Authorization', `Bearer ${ctx.tokenCoopA}`);
+
+    expect(response.status).toBe(409);
+    expect(response.body).toEqual({
+      codigo: 409,
+      mensaje: 'El producto tiene pedidos asociados',
+    });
+
+    const productos = await listProductosDe(ctx.tokenCoopA);
+    expect(productos.map((producto) => producto.id)).toContain(created.id);
+  });
+
   it('POST /productos con body vacío responde 400', async () => {
     const response = await postProducto(ctx.tokenCoopA, {});
 

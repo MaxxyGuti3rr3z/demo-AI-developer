@@ -106,11 +106,28 @@ export function updateProducto(
   return toDto(row);
 }
 
-export function deleteProducto(db: Db, cooperativaId: number, id: number): boolean {
-  const result = db
-    .prepare('DELETE FROM productos WHERE id = ? AND cooperativa_id = ?')
-    .run(id, cooperativaId);
-  return Number(result.changes) > 0;
+export type DeleteProductoResult =
+  | { tipo: 'eliminado' }
+  | { tipo: 'no_encontrado' }
+  | { tipo: 'tiene_pedidos' };
+
+export function deleteProducto(db: Db, cooperativaId: number, id: number): DeleteProductoResult {
+  const existe = db
+    .prepare('SELECT 1 AS existe FROM productos WHERE id = ? AND cooperativa_id = ?')
+    .get(id, cooperativaId);
+  if (existe === undefined) {
+    return { tipo: 'no_encontrado' };
+  }
+
+  const conPedidos = db
+    .prepare('SELECT 1 AS existe FROM pedido_items WHERE producto_id = ? LIMIT 1')
+    .get(id);
+  if (conPedidos !== undefined) {
+    return { tipo: 'tiene_pedidos' };
+  }
+
+  db.prepare('DELETE FROM productos WHERE id = ? AND cooperativa_id = ?').run(id, cooperativaId);
+  return { tipo: 'eliminado' };
 }
 
 export function listCooperativas(db: Db): CooperativaResumen[] {
