@@ -18,6 +18,8 @@ tags:
     description: Directorio de cooperativas
   - name: Pedidos
     description: Pedidos del comprador
+  - name: Ventas
+    description: Panel de ventas de la cooperativa
 
 paths:
   /auth/login:
@@ -338,6 +340,33 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 
+  /ventas:
+    get:
+      tags: [Ventas]
+      summary: Panel de ventas de la cooperativa (solo cooperativa)
+      operationId: obtenerVentas
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Ventas de la cooperativa agrupadas por producto y por mes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ventas'
+        '401':
+          description: Sin sesión o token inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Rol incorrecto (se requiere cooperativa)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
 components:
   securitySchemes:
     bearerAuth:
@@ -478,6 +507,49 @@ components:
           type: number
           format: double
           minimum: 0
+    VentaPorProducto:
+      type: object
+      required: [productoId, nombre, cantidad, monto]
+      properties:
+        productoId:
+          type: integer
+          format: int64
+        nombre:
+          type: string
+        cantidad:
+          type: integer
+          format: int64
+        monto:
+          type: number
+          format: double
+          minimum: 0
+    VentaPorMes:
+      type: object
+      required: [mes, cantidad, monto]
+      properties:
+        mes:
+          type: string
+          description: Mes de la venta en formato YYYY-MM (UTC).
+          example: '2026-01'
+        cantidad:
+          type: integer
+          format: int64
+        monto:
+          type: number
+          format: double
+          minimum: 0
+    Ventas:
+      type: object
+      required: [porProducto, porMes]
+      properties:
+        porProducto:
+          type: array
+          items:
+            $ref: '#/components/schemas/VentaPorProducto'
+        porMes:
+          type: array
+          items:
+            $ref: '#/components/schemas/VentaPorMes'
     Error:
       type: object
       required: [codigo, mensaje]

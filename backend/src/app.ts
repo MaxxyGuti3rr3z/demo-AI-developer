@@ -23,6 +23,7 @@ import {
   listPedidosDeCooperativa,
   type PedidoEstado,
 } from './orders.js';
+import { getVentas } from './sales.js';
 
 interface UsuarioRow {
   id: number;
@@ -317,6 +318,15 @@ export function createApp(db: Db): express.Express {
       res.status(200).json(resultado.pedido);
     }
   );
+
+  app.get('/ventas', authenticate, authorize('cooperativa'), (req: Request, res: Response) => {
+    const cooperativaId = resolveCooperativaId(db, req, res);
+    if (cooperativaId === undefined) {
+      return;
+    }
+
+    res.status(200).json(getVentas(db, cooperativaId));
+  });
 
   app.use(errorHandler);
 
