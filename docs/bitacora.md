@@ -103,3 +103,17 @@
 - Nota: el 403 por cooperativa sin cooperativa_id es defensivo e inalcanzable con datos válidos
 - Cómo lo verificamos: npm ci, lint y tests desde cero; prueba manual del avance, del 409 al saltar un estado y de las fechas
 - Tiempo: inicio 00:07, 00:19.
+
+
+
+## 2026-12-08 · HU5: panel de ventas por producto y por mes (backend)
+- Quién: Maxi
+- Herramienta: opencode, skills backend, qa y tech-lead
+- Prompt (resumido): contrato primero (GET /ventas) y luego código con agregaciones SQL y tests
+- Qué propuso la IA: dos consultas con GROUP BY (por producto y por mes), suma con el precio unitario congelado de cada pedido, montos redondeados a 2 decimales, lista vacía sin ventas y 7 tests (86 en total)
+- Decisión: 🟡 ajustado
+- Por qué: definí que una venta es todo pedido confirmado en cualquier estado; mi rama quedó desactualizada respecto de main y hubo un conflicto de merge en el contrato, que se resolvió conservando los dos lados
+- Limitación conocida: el mes se calcula en UTC, así que un pedido hecho de noche a fin de mes puede caer en el mes siguiente
+- Revisión de qa y tech-lead: COMPLETAR
+- Cómo lo verificamos: npm ci, lint y tests desde cero; prueba manual de GET /ventas con un pedido entregado; 403 con el token del comprador
+- Tiempo: inicio 00:23, fin 00:50
