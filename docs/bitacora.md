@@ -114,6 +114,5 @@
 - Decisión: 🟡 ajustado
 - Por qué: definí que una venta es todo pedido confirmado en cualquier estado; mi rama quedó desactualizada respecto de main y hubo un conflicto de merge en el contrato, que se resolvió conservando los dos lados
 - Limitación conocida: el mes se calcula en UTC, así que un pedido hecho de noche a fin de mes puede caer en el mes siguiente
-- Revisión de qa y tech-lead: COMPLETAR
 - Cómo lo verificamos: npm ci, lint y tests desde cero; prueba manual de GET /ventas con un pedido entregado; 403 con el token del comprador
 - Tiempo: inicio 00:23, fin 00:50
