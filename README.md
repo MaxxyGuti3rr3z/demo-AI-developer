@@ -62,6 +62,40 @@ Todo se ejecuta dentro de la carpeta `backend/`.
    Invoke-RestMethod -Uri http://localhost:3000/health
    ```
 
+## Instalación y arranque del frontend
+
+Con el backend corriendo en `http://localhost:3000`:
+
+1. Entrá a la carpeta del frontend:
+   ```powershell
+   cd frontend
+   ```
+
+2. Instalá las dependencias exactas del lockfile:
+   ```powershell
+   npm ci
+   ```
+
+3. Arrancá Vite:
+   ```powershell
+   npm run dev
+   ```
+
+Vite queda en `http://localhost:5173` y hace proxy de `/api` hacia `http://localhost:3000` quitando el prefijo `/api` (ver `vite.config.ts`). No hace falta CORS ni tocar el backend.
+
+Pantallas del Nivel 1:
+
+- Login (`/auth/login`).
+- Cooperativa: lista y crea productos (nombre, precio y stock).
+- Comprador: elige una cooperativa, ve su catálogo y arma un pedido. Muestra el 409 de stock insuficiente y el total del pedido creado.
+
+Tests y lint del frontend (desde `frontend/`):
+
+```powershell
+npm test
+npm run lint
+```
+
 ## Usuarios de ejemplo (solo demo)
 
 El `seed` crea estos usuarios:
@@ -156,7 +190,7 @@ $ventas = Invoke-RestMethod -Method Get -Uri http://localhost:3000/ventas `
 │  ├─ package.json
 │  └─ package-lock.json
 ├─ docs/                  # documentación y contrato
-├─ frontend/              # reservado para el frontend (por ahora solo .gitkeep)
+├─ frontend/              # SPA React + TypeScript + Redux Toolkit (Vite)
 ├─ .github/workflows/     # CI (lint + tests)
 ├─ .agents/               # skills de los roles del equipo
 ├─ AGENTS.md              # contexto y reglas del proyecto
@@ -168,11 +202,12 @@ Documentación útil:
 - Plan de historias: [docs/plan.md](docs/plan.md)
 - Bitácora de decisiones: [docs/bitacora.md](docs/bitacora.md)
 - Impacto del uso de IA: [docs/impacto.md](docs/impacto.md)
-- Hoja de atajos: [docs/cheatsheet.md](docs/cheatsheet.md) (por ahora vacía)
+- Hoja de atajos: [docs/cheatsheet.md](docs/cheatsheet.md)
 
 ## Próximos pasos
 
-- Frontend en `frontend/` con React + TypeScript + Redux Toolkit.
+- Nivel 2 del frontend: estados del pedido (cooperativa) y panel de ventas.
+- Agregar el frontend al CI (hoy el workflow solo corre el backend).
 - Pagos en línea.
 - Envíos con seguimiento.
 - Notificaciones.
