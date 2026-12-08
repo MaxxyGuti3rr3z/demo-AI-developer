@@ -83,11 +83,11 @@ Con el backend corriendo en `http://localhost:3000`:
 
 Vite queda en `http://localhost:5173` y hace proxy de `/api` hacia `http://localhost:3000` quitando el prefijo `/api` (ver `vite.config.ts`). No hace falta CORS ni tocar el backend.
 
-Pantallas del Nivel 1:
+Pantallas:
 
-- Login (`/auth/login`).
-- Cooperativa: lista y crea productos (nombre, precio y stock).
-- Comprador: elige una cooperativa, ve su catálogo y arma un pedido. Muestra el 409 de stock insuficiente y el total del pedido creado.
+- Login: ingreso con los roles `cooperativa` y `comprador` (`/auth/login`).
+- Cooperativa: productos con alta y edición (nombre, precio y stock); pedidos con cambio de estado (`recibido → preparado → entregado`); panel de ventas por producto y por mes.
+- Comprador: elige una cooperativa y ve su catálogo, con los productos agotados bloqueados y el control de cantidad limitado al stock; arma y confirma un pedido (con mensaje claro ante el 409 de stock insuficiente) y consulta «Mis pedidos» con estado y total.
 
 Tests y lint del frontend (desde `frontend/`):
 
@@ -119,7 +119,7 @@ npm run lint
 - `npm test` corre Vitest + Supertest sobre una base SQLite en memoria.
 - `npm run lint` corre TypeScript con `tsc --noEmit`.
 
-El CI de GitHub Actions (`.github/workflows/ci.yml`) corre `npm ci`, `npm run lint` y `npm test` en cada pull request y en cada push a `main`.
+El CI de GitHub Actions (`.github/workflows/ci.yml`) corre en cada pull request y en cada push a `main` con dos jobs sobre Node 24 y caché de npm: `verify` trabaja en `backend/` y ejecuta `npm ci`, `npm run lint` y `npm test`; `frontend` trabaja en `frontend/` y ejecuta `npm ci`, `npm run lint`, `npm test` y `npm run build`.
 
 ## Endpoints (resumen)
 
@@ -206,8 +206,8 @@ Documentación útil:
 
 ## Próximos pasos
 
-- Nivel 2 del frontend: estados del pedido (cooperativa) y panel de ventas.
-- Agregar el frontend al CI (hoy el workflow solo corre el backend).
+- Nombre de producto único por cooperativa.
+- Mostrar el nombre del producto en los ítems de pedido (el contrato no lo incluye).
 - Pagos en línea.
 - Envíos con seguimiento.
 - Notificaciones.

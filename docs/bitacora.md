@@ -54,7 +54,7 @@
 - Por qué: cumplía los criterios de HU1 y las reglas del AGENTS.md
 - Errores de la IA: además de better-sqlite3, dejó @types/node en ^26 con Node 24 y no pudo escribir .env.example con su herramienta de edición (lo creó por shell)
 - Cómo lo verificamos: npm ci, npm run lint y npm test (15/15) desde cero; seed y login probados a mano; tests pasan sin .env; CI en verde en el PR #7
-- Revisión de qa y tech-lead: COMPLETAR (qué encontraron, o escribí «no los usé en HU1»)
+- Revisión de qa y tech-lead: no los usé en HU1
 - Tiempo: aprox. 1 h 50 min entre el merge del contrato (17:57) y el commit de HU1 (19:45), reconstruido a partir de los commits
 
 ## 2026-12-07 · Error de la IA: better-sqlite3 no compila en Windows
@@ -116,3 +116,13 @@
 - Limitación conocida: el mes se calcula en UTC, así que un pedido hecho de noche a fin de mes puede caer en el mes siguiente
 - Cómo lo verificamos: npm ci, lint y tests desde cero; prueba manual de GET /ventas con un pedido entregado; 403 con el token del comprador
 - Tiempo: inicio 00:23, fin 00:50
+
+
+## 2026-12-09 · Productos agotados y edición de stock (frontend)
+- Quién: Maxi
+- Herramienta: opencode, skill frontend
+- Qué detecté: el comprador podía pedir productos sin stock y recibir un 409, y la cooperativa no podía reponer stock desde la pantalla, solo creando un producto duplicado
+- Decisión: 🟢 mostrar «Agotado» y bloquear el contador en el frontend (el 409 del backend se mantiene como defensa real), y agregar «Editar» con el PUT existente; el nombre único por cooperativa queda como próximo paso
+- Por qué: es parte de RF2 y RF3, no cambia el contrato y es poco costoso; el duplicado exige tocar backend, contrato y tests y no era necesario para reponer stock
+- Cómo lo verificamos: tests nuevos, y prueba manual dejando un producto en stock 0 y reponiéndolo
+- Tiempo: inicio 19:30 fin 20:10
