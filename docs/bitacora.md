@@ -65,3 +65,17 @@
 - Por qué: evita compilar nada y el README tiene que funcionar en una carpeta limpia, también para quien clone el repo
 - Cómo lo verificamos: borré node_modules, npm ci, lint y 15 tests en verde
 - Costo: COMPLETAR (cuánto tiempo perdí y cuántos intentos)
+
+
+
+## 2026-12-07 · HU2: ABM de productos y catálogo para el comprador (backend)
+- Quién: Maxi
+- Herramienta: opencode, skills backend y tech-lead
+- Prompt (resumido): implementar HU2 con tabla productos, endpoints de la cooperativa, lectura para el comprador (GET /cooperativas y productos por cooperativa), seed y tests
+- Qué propuso la IA: 6 endpoints según el contrato, aislamiento entre cooperativas en SQL y 27 tests de HU2
+- Decisión: 🟡 ajustado
+- Por qué: incluí los endpoints del comprador en HU2 aunque el plan los ubicaba en HU3, porque ya estaban en el contrato; agregué el 400 de DELETE al OpenAPI porque el código lo devolvía y el contrato no lo documentaba
+- Revisión de tech-lead: cambios pedidos. Faltaban bitácora e impacto y el commit; observó que un JSON malformado no devolvía el formato Error (corregido, con 3 tests nuevos), que el precio como REAL acumula redondeo y que los endpoints del comprador son de HU3
+- Decisión sobre el precio:REAL con totales redondeados a 2 decimales; centavos enteros queda como mejora
+- Cómo lo verificamos: lint, 45/45 tests y seed idempotente; prueba manual con login, listado, alta y 403 del comprador
+- Tiempo: inicio aprox. 20:00, fin 22:30.
