@@ -64,7 +64,6 @@
 - Decisión: 🟡 pedí migrar a node:sqlite, que viene incluido en Node
 - Por qué: evita compilar nada y el README tiene que funcionar en una carpeta limpia, también para quien clone el repo
 - Cómo lo verificamos: borré node_modules, npm ci, lint y 15 tests en verde
-- Costo: COMPLETAR (cuánto tiempo perdí y cuántos intentos)
 
 
 
@@ -79,3 +78,17 @@
 - Decisión sobre el precio:REAL con totales redondeados a 2 decimales; centavos enteros queda como mejora
 - Cómo lo verificamos: lint, 45/45 tests y seed idempotente; prueba manual con login, listado, alta y 403 del comprador
 - Tiempo: inicio aprox. 20:00, fin 22:30.
+
+
+## 2026-12-07 · HU3: pedidos con control de stock (backend)
+- Quién: Maxi
+- Herramienta: opencode, skills backend, qa y tech-lead
+- Prompt (resumido): agregar POST /pedidos al contrato y luego implementarlo con tablas pedidos y pedido_items, transacción con descuento condicional de stock y tests
+- Qué propuso la IA: contrato y código en un mismo paso; pedido creado en estado recibido con precio unitario congelado, rollback y 409 si falta stock, total redondeado a 2 decimales y 15 tests nuevos (60 en total)
+- Decisión: 🟡 ajustado
+- Por qué: HU3 va antes que HU4 porque los estados dependen de que existan los pedidos (corregí el orden que figuraba en el plan); el agente detectó que borrar un producto ya pedido daba 500 y lo resolví como 409 con su test y su respuesta en el contrato
+- Limitación honesta: el test de concurrencia con Promise.all no prueba una carrera real, porque node:sqlite es síncrono; lo que protege de la sobreventa es el UPDATE condicional (stock >= cantidad) dentro de la transacción
+- Revisión de qa y tech-lead: sin observaciones
+- Cómo lo verificamos: npm ci, lint y tests desde cero; prueba manual: pedido válido (201, total 5000), 409 sin cambios de stock y rollback de un pedido con dos ítems donde falla el segundo
+- Problema de entorno: npm ci falló una vez con EPERM por esbuild.exe en uso por otro proceso; cerré el proceso y reinstalé
+- Tiempo: inicio 23:00, fin 23:30.

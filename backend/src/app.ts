@@ -13,6 +13,7 @@ import {
 } from './catalog.js';
 import type { Db } from './db.js';
 import { authenticate, authorize } from './middleware/auth.js';
+import { createPedido, isPedidoInput } from './orders.js';
 
 interface UsuarioRow {
   id: number;
@@ -179,8 +180,13 @@ export function createApp(db: Db): express.Express {
         return;
       }
 
-      if (!deleteProducto(db, cooperativaId, id)) {
+      const resultado = deleteProducto(db, cooperativaId, id);
+      if (resultado.tipo === 'no_encontrado') {
         res.status(404).json({ codigo: 404, mensaje: 'Producto no encontrado' });
+        return;
+      }
+      if (resultado.tipo === 'tiene_pedidos') {
+        res.status(409).json({ codigo: 409, mensaje: 'El producto tiene pedidos asociados' });
         return;
       }
 
@@ -211,6 +217,31 @@ export function createApp(db: Db): express.Express {
       res.status(200).json(listProductos(db, cooperativaId));
     }
   );
+
+  app.post('/pedidos', authenticate, authorize('comprador'), (req: Request, res: Response) => {
+    if (req.user === undefined) {
+      res.status(401).json({ codigo: 401, mensaje: 'Token requerido' });
+      return;
+    }
+
+    const body: unknown = req.body;
+    if (!isPedidoInput(body)) {
+      res.status(400).json({ codigo: 400, mensaje: 'Datos inválidos' });
+      return;
+    }
+
+    const resultado = createPedido(db, req.user.id, body);
+    if (resultado.tipo === 'no_encontrado') {
+      res.status(404).json({ codigo: 404, mensaje: 'Cooperativa o producto no encontrado' });
+      return;
+    }
+    if (resultado.tipo === 'sin_stock') {
+      res.status(409).json({ codigo: 409, mensaje: 'Stock insuficiente' });
+      return;
+    }
+
+    res.status(201).json(resultado.pedido);
+  });
 
   app.use(errorHandler);
 
