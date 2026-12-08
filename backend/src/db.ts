@@ -16,6 +16,15 @@ CREATE TABLE IF NOT EXISTS usuarios (
   cooperativa_id INTEGER,
   FOREIGN KEY (cooperativa_id) REFERENCES cooperativas (id)
 );
+
+CREATE TABLE IF NOT EXISTS productos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  cooperativa_id INTEGER NOT NULL,
+  nombre TEXT NOT NULL,
+  precio REAL NOT NULL CHECK (precio >= 0),
+  stock INTEGER NOT NULL CHECK (stock >= 0),
+  FOREIGN KEY (cooperativa_id) REFERENCES cooperativas (id)
+);
 `;
 
 export function createDatabase(path = ':memory:'): Db {

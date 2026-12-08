@@ -10,10 +10,21 @@ interface SeedUser {
   rol: 'cooperativa' | 'comprador';
 }
 
+interface SeedProducto {
+  nombre: string;
+  precio: number;
+  stock: number;
+}
+
 const SEED_COOPERATIVA = 'Manos de la Quebrada';
 const SEED_USERS: SeedUser[] = [
   { usuario: 'cooperativa', password: 'cooperativa123', rol: 'cooperativa' },
   { usuario: 'comprador', password: 'comprador123', rol: 'comprador' },
+];
+const SEED_PRODUCTOS: SeedProducto[] = [
+  { nombre: 'Mate de calabaza', precio: 2500, stock: 10 },
+  { nombre: 'Cuenco de cerámica', precio: 4800.5, stock: 5 },
+  { nombre: 'Manta tejida', precio: 12000, stock: 3 },
 ];
 
 const db = createDatabase(process.env.DATABASE_PATH ?? 'data.sqlite');
@@ -49,10 +60,27 @@ for (const user of SEED_USERS) {
   );
 }
 
+runInTransaction(db, () => {
+  for (const producto of SEED_PRODUCTOS) {
+    const existing = db
+      .prepare('SELECT id FROM productos WHERE cooperativa_id = ? AND nombre = ?')
+      .get(cooperativaId, producto.nombre);
+
+    if (existing === undefined) {
+      db.prepare(
+        'INSERT INTO productos (cooperativa_id, nombre, precio, stock) VALUES (?, ?, ?, ?)'
+      ).run(cooperativaId, producto.nombre, producto.precio, producto.stock);
+    }
+  }
+});
+
 db.close();
 
 console.log('Datos de ejemplo cargados:');
 console.log(`- Cooperativa "${SEED_COOPERATIVA}" (id ${cooperativaId})`);
 for (const user of SEED_USERS) {
   console.log(`- Usuario "${user.usuario}" (rol ${user.rol}) con contraseña "${user.password}"`);
+}
+for (const producto of SEED_PRODUCTOS) {
+  console.log(`- Producto "${producto.nombre}" (precio ${producto.precio}, stock ${producto.stock})`);
 }
